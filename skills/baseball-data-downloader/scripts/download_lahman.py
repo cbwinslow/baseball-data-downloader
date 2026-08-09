@@ -83,8 +83,12 @@ if __name__ == "__main__":
 
     m.ensure_dir(args.output_dir)
     local = find_local_zip(args.output_dir)
+    manifest = m.load(args.output_dir)
     if local:
         print(f"  [ok]   found manually-downloaded zip: {local.name}")
+    elif m.is_done(manifest, "network-fallback"):
+        print("  [skip] no manual zip present, but the network fallback is already downloaded -- nothing to do.")
+        print("         Do the manual download above whenever you want current (non-stale) data instead.")
     else:
         print(MANUAL_INSTRUCTIONS.format(output_dir=args.output_dir))
         if not args.no_fallback:
