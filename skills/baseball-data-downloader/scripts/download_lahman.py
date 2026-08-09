@@ -69,7 +69,11 @@ def download_fallback(output_dir: Path, fallback_url: str) -> None:
         return
     resp = requests.get(fallback_url, timeout=120, stream=True)
     resp.raise_for_status()
-    dest = out / "lahman_database_csv_fallback.zip"
+    # Deliberately does NOT start with "lahman" -- find_local_zip()'s glob
+    # (lahman*.zip) exists to detect a *manually* downloaded file; this
+    # fallback file matching that pattern was a real bug found in testing
+    # (status.py and find_local_zip both misreported it as "manual").
+    dest = out / "fallback_mirror.zip"
     total = 0
     with dest.open("wb") as f:
         for chunk in resp.iter_content(chunk_size=1 << 16):
