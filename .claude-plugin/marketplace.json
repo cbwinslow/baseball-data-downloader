@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "baseball-data-downloader",
+  "description": "Free MLB/baseball data downloader for Claude Code -- pybaseball, MLB Stats API, Lahman, Retrosheet.",
+  "owner": {
+    "name": "cbwinslow"
+  },
+  "plugins": [
+    {
+      "name": "baseball-data-downloader",
+      "source": "./",
+      "description": "Download and organize free MLB/baseball data (pybaseball/Statcast, MLB Stats API, Lahman, Retrosheet) into resumable, manifest-tracked local directories -- no database required."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "baseball-data-downloader",
+  "version": "0.1.0",
+  "description": "Download and organize free MLB/baseball data (pybaseball/Statcast, MLB Stats API, Lahman, Retrosheet) into resumable, manifest-tracked local directories -- no database required.",
+  "author": {
+    "name": "cbwinslow"
+  },
+  "repository": "https://github.com/cbwinslow/baseball-data-downloader"
+}
