@@ -35,7 +35,7 @@ python download_lahman.py --output-dir ./baseball_data/lahman
 
 ## Related
 
-For parsing Retrosheet's raw event/box-score files with `cwevent`/`cwgame`/`cwbox` once downloaded, see the companion `chadwick-tools` skill (install instructions for Linux/macOS/Windows, plus real usage gotchas) — not yet published as its own repo; ask whoever gave you this one for a copy, or it may show up at `github.com/cbwinslow/chadwick-tools` later.
+For parsing Retrosheet's raw event/box-score files with `cwevent`/`cwgame`/`cwbox` once downloaded, see the companion [chadwick-tools](https://github.com/cbwinslow/chadwick-tools) skill (install instructions for Linux/macOS/Windows, plus real usage gotchas).
 
 ## License
 
