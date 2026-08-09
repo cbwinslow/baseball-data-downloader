@@ -47,7 +47,7 @@ python download_mlb_stats_api.py --output-dir ./baseball_data/mlb_api --schedule
 # few days at once -- full history is a multi-hour job)
 python download_pybaseball.py --output-dir ./baseball_data/pybaseball --statcast 2024-04-01:2024-04-01
 
-# Lahman: prints manual-download instructions, auto-downloads a stale fallback in the meantime
+# Lahman: prints manual-download instructions, auto-downloads a properly-licensed mirror in the meantime
 python download_lahman.py --output-dir ./baseball_data/lahman
 ```
 
@@ -69,7 +69,7 @@ baseball_data/
 │   ├── standings/          standings_<year>.json + manifest.json
 │   └── rosters/            roster_<team_id>_<year>.json + manifest.json
 ├── lahman/
-│   └── lahman_*.zip (manual) or baseballdatabank_fallback.zip (auto) + manifest.json
+│   └── lahman_*.zip (manual) or lahman_database_csv_fallback.zip (auto) + manifest.json
 └── retrosheet/
     ├── csv/                <year>csvs.zip + manifest.json
     ├── raw_events/         <decade>seve.zip + manifest.json

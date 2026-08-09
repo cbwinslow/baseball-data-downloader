@@ -17,21 +17,22 @@ SABR distributes the current release only through a Box.com folder with **no sta
 
 ## The automatic fallback
 
-If no local zip is found, `download_lahman.py` downloads a frozen snapshot instead, so a fresh setup isn't blocked entirely:
+If no local zip is found, `download_lahman.py` downloads a mirror instead, so a fresh setup isn't blocked entirely:
 
 ```
-https://github.com/cbwinslow/baseballdatabank/archive/refs/heads/master.zip
+https://github.com/cbwinslow/lahman-database-csv/archive/refs/heads/main.zip
 ```
 
-**Be clear-eyed about what this actually is**: this is one specific person's (cbwinslow's) preserved GitHub fork, not an official or canonical source. Verified directly (2026-08-08): the *original* `chadwickbureau/baseballdatabank` repo this presumably descended from now returns a plain **404** — it's been deleted upstream. cbwinslow's fork is a real, reachable substitute (confirmed 302 redirect to a real archive download, 9.3MB, downloaded and verified successfully), but:
+**What this actually is**: a purpose-built mirror repo (`cbwinslow/lahman-database-csv`), created specifically to solve this script's own "no stable download URL" problem, hosting SABR's actual current release (the 1871-2025 CSV release) — not a stale, years-old fork left over from something else. It carries a real README with full attribution to SABR/Sean Lahman, states plainly it's an unedited re-post, and is licensed CC BY-SA 3.0 matching SABR's own terms (see that repo's README/LICENSE for the full text). Verified directly (2026-08-09): downloads correctly, unzips to `<root>/data/*.csv` with SABR's own `readme2025.txt` included.
 
-- **The data is stale**, frozen at whatever that fork's last update was — not current-season data.
-- **It depends on one person's GitHub account staying up.** If you're building something you want to be robust/portable for others, consider searching GitHub for other `baseballdatabank` forks and passing your own choice via `--fallback-url`, or just doing the manual download instead — don't take this default on faith for anything that matters.
+Caveats, so you're not taking this on faith:
+- **It won't auto-update.** SABR publishes a new release annually; this mirror reflects whatever release was current when it was last refreshed (check its commit history for the date). If you need this year's very latest release and the mirror hasn't caught up, do the manual download instead.
+- **It depends on one person's (cbwinslow's) GitHub account staying up**, same structural caveat as any single-maintainer mirror. If you're building something that needs to be robust independent of that, pass your own `--fallback-url`, or do the manual download.
 
 ```bash
-python download_lahman.py --output-dir ./baseball_data/lahman --fallback-url https://github.com/<someone-else>/baseballdatabank/archive/refs/heads/master.zip
+python download_lahman.py --output-dir ./baseball_data/lahman --fallback-url https://github.com/<someone-else>/lahman-mirror/archive/refs/heads/main.zip
 ```
 
 ## Loading the zip once you have it
 
-Both the manual download and the fallback are zip archives of CSV files (Lahman's own `Batting.csv`, `Pitching.csv`, `Fielding.csv`, `People.csv`, `Teams.csv`, `AwardsPlayers.csv`, `HallOfFame.csv`, etc. — table names and columns are Lahman's own well-known, stable schema, unchanged across releases for years). This skill stops at "you have the zip on disk" — unzip and load with plain `zipfile`/`pandas.read_csv` as needed for whatever you're building; there's nothing source-specific left to figure out once the file is local.
+Both the manual download and the fallback are zip archives of CSV files (Lahman's own `Batting.csv`, `Pitching.csv`, `Fielding.csv`, `People.csv`, `Teams.csv`, `AwardsPlayers.csv`, `HallOfFame.csv`, etc. — table names and columns are Lahman's own well-known, stable schema, unchanged across releases for years). This skill stops at "you have the zip on disk" — unzip and load with plain `zipfile`/`pandas.read_csv` as needed for whatever you're building; there's nothing source-specific left to figure out once the file is local. Note the fallback's internal path is `<repo>-main/data/*.csv` (one extra `data/` level versus the manual download's flat layout) — account for that if you're scripting the unzip step.

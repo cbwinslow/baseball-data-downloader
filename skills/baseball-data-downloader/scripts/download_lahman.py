@@ -11,20 +11,26 @@ no way to script this step -- it needs a human with a browser.
 This script:
   1. Checks --output-dir for an already-downloaded zip (glob lahman*.zip).
   2. If missing, prints the manual-download instructions and, unless
-     --no-fallback is passed, downloads a frozen historical snapshot from a
-     GitHub fork instead so you have *something* to work with immediately.
+     --no-fallback is passed, downloads a fallback mirror instead so you
+     have something to work with immediately.
 
-The fallback used by default here is cbwinslow's own preserved fork of the
-now-deleted chadwickbureau/baseballdatabank (confirmed reachable, 2026-08-08;
-the original chadwickbureau/baseballdatabank repo itself returns 404 --
-verified directly). If you don't want to depend on one person's fork,
-search GitHub for "baseballdatabank" forks and pass --fallback-url with
-your own choice, or just do the manual download instead.
+The fallback used by default here is cbwinslow/lahman-database-csv -- an
+unofficial but properly-licensed (CC BY-SA 3.0, matching SABR's own terms)
+GitHub mirror of SABR's actual current release (the 1871-2025 CSV release,
+uploaded 2026-08-09), created specifically to fix the "no stable download
+URL" problem this script exists to work around. Unlike a random old fork,
+this one carries correct attribution to SABR/Sean Lahman and states clearly
+it's an unedited re-post -- see that repo's own README. It won't
+auto-update when SABR publishes a new annual release, though, so if you
+need the very latest data, do the manual download instead or check whether
+the mirror has been refreshed. If you don't want to depend on this mirror
+at all, pass --fallback-url with your own choice, or just do the manual
+download.
 
 Usage:
   python download_lahman.py --output-dir ./baseball_data/lahman
   python download_lahman.py --output-dir ./baseball_data/lahman --no-fallback
-  python download_lahman.py --output-dir ./baseball_data/lahman --fallback-url https://github.com/<you>/baseballdatabank/archive/refs/heads/master.zip
+  python download_lahman.py --output-dir ./baseball_data/lahman --fallback-url https://github.com/<you>/lahman-mirror/archive/refs/heads/main.zip
 """
 
 import argparse
@@ -47,7 +53,7 @@ SABR only distributes the current release via an interactive Box.com folder:
 Re-run this script after saving the file and it'll pick it up.
 """
 
-DEFAULT_FALLBACK_URL = "https://github.com/cbwinslow/baseballdatabank/archive/refs/heads/master.zip"
+DEFAULT_FALLBACK_URL = "https://github.com/cbwinslow/lahman-database-csv/archive/refs/heads/main.zip"
 
 
 def find_local_zip(output_dir: Path) -> Path | None:
@@ -63,22 +69,23 @@ def download_fallback(output_dir: Path, fallback_url: str) -> None:
         return
     resp = requests.get(fallback_url, timeout=120, stream=True)
     resp.raise_for_status()
-    dest = out / "baseballdatabank_fallback.zip"
+    dest = out / "lahman_database_csv_fallback.zip"
     total = 0
     with dest.open("wb") as f:
         for chunk in resp.iter_content(chunk_size=1 << 16):
             f.write(chunk)
             total += len(chunk)
     m.mark_done(out, manifest, "network-fallback", file=str(dest), bytes=total, source_url=fallback_url)
-    print(f"  [ok]   network fallback downloaded ({m.human_size(total)}) -- STALE DATA, frozen at whatever this fork's last update was")
+    print(f"  [ok]   network fallback downloaded ({m.human_size(total)}) -- properly-licensed mirror of SABR's actual current release")
     print(f"         source: {fallback_url}")
+    print("         (unzips to <root>/data/*.csv -- see that repo's README for what's inside)")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-dir", type=Path, default=Path("./baseball_data/lahman"))
-    parser.add_argument("--no-fallback", action="store_true", help="don't auto-download the frozen fallback if no manual zip is present")
-    parser.add_argument("--fallback-url", default=DEFAULT_FALLBACK_URL, help="override the fallback fork URL")
+    parser.add_argument("--no-fallback", action="store_true", help="don't auto-download the fallback mirror if no manual zip is present")
+    parser.add_argument("--fallback-url", default=DEFAULT_FALLBACK_URL, help="override the fallback mirror URL")
     args = parser.parse_args()
 
     m.ensure_dir(args.output_dir)
@@ -87,10 +94,10 @@ if __name__ == "__main__":
     if local:
         print(f"  [ok]   found manually-downloaded zip: {local.name}")
     elif m.is_done(manifest, "network-fallback"):
-        print("  [skip] no manual zip present, but the network fallback is already downloaded -- nothing to do.")
-        print("         Do the manual download above whenever you want current (non-stale) data instead.")
+        print("  [skip] no manual zip present, but the fallback mirror is already downloaded -- nothing to do.")
+        print("         Do the manual download above if you specifically need a newer release than the mirror has.")
     else:
         print(MANUAL_INSTRUCTIONS.format(output_dir=args.output_dir))
         if not args.no_fallback:
-            print("No local zip found -- downloading network fallback (stale, frozen snapshot) so there's something to work with:")
+            print("No local zip found -- downloading the fallback mirror so there's something to work with:")
             download_fallback(args.output_dir, args.fallback_url)
